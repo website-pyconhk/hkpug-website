@@ -11,8 +11,7 @@
     "test:e2e": "playwright test",
     "test:all": "vitest run --coverage && playwright test",
     "lint": "biome check .",
-    "lint:fix": "biome format --write . && biome check --write .",
-    "postinstall": "bunx playwright install"
+    "lint:fix": "biome format --write . && biome check --write ."
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.1.18",
