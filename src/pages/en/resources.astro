@@ -1,0 +1,85 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { useTranslations } from '../../i18n/utils';
+
+const lang = 'en';
+const t = useTranslations(lang);
+
+const pycons = [
+  { name: 'PyCon Hong Kong', url: 'https://pycon.hk/' },
+  { name: 'PyCon APAC', url: 'https://pycon.asia/' },
+  { name: 'PyCon Taiwan', url: 'https://tw.pycon.org/' },
+  { name: 'PyCon Japan', url: 'https://pycon.jp/' },
+  { name: 'PyCon Korea', url: 'https://pycon.kr/' },
+  { name: 'PyCon Singapore', url: 'https://pycon.sg/' },
+  { name: 'PyCon Malaysia', url: 'https://pycon.my/' },
+  { name: 'PyCon Australia', url: 'https://au.pycon.org/' },
+];
+
+const learningResources = [
+  { name: 'Python Official Tutorial', url: 'https://docs.python.org/3/tutorial/' },
+  { name: 'Real Python', url: 'https://realpython.com/' },
+  { name: 'Python Crash Course (Book)', url: 'https://nostarch.com/pythoncrashcourse2e' },
+  { name: 'Automate the Boring Stuff', url: 'https://automatetheboringstuff.com/' },
+  { name: 'Python Package Index (PyPI)', url: 'https://pypi.org/' },
+];
+---
+
+<BaseLayout title={t('nav.resources')} lang={lang}>
+  <section class="section">
+    <div class="container">
+      <h1 class="section-title">{t('resources.title')}</h1>
+
+      <div class="card" style="margin-top: 2rem;">
+        <h2>{t('resources.python.title')}</h2>
+        <ul style="margin-top: 1rem; list-style: none; padding: 0;">
+          <li style="margin-bottom: 0.5rem;">
+            <a href="https://docs.python.org/3/" target="_blank" rel="noopener noreferrer">
+              Python 3 Documentation
+            </a>
+          </li>
+          <li style="margin-bottom: 0.5rem;">
+            <a href="https://peps.python.org/" target="_blank" rel="noopener noreferrer">
+              Python Enhancement Proposals (PEPs)
+            </a>
+          </li>
+          <li style="margin-bottom: 0.5rem;">
+            <a href="https://devguide.python.org/" target="_blank" rel="noopener noreferrer">
+              Python Developer's Guide
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="card" style="margin-top: 2rem;">
+        <h2>{t('resources.learn.title')}</h2>
+        <ul style="margin-top: 1rem; list-style: none; padding: 0;">
+          {learningResources.map((resource) => (
+            <li style="margin-bottom: 0.5rem;">
+              <a href={resource.url} target="_blank" rel="noopener noreferrer">
+                {resource.name}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+
+      <div class="card" style="margin-top: 2rem;">
+        <h2>{t('resources.pycons.title')}</h2>
+        <div class="grid grid-3" style="margin-top: 1rem;">
+          {pycons.map((pycon) => (
+            <a
+              href={pycon.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="card"
+              style="text-align: center; padding: 1rem;"
+            >
+              {pycon.name}
+            </a>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

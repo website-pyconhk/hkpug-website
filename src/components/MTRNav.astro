@@ -1,0 +1,195 @@
+---
+/**
+ * MTRNav - MTR-style navigation component
+ * Styled like Hong Kong MTR route map with station dots
+ */
+import { useTranslations } from '../i18n/utils';
+import LanguageSwitcher from './LanguageSwitcher.astro';
+
+interface Props {
+  lang: 'en' | 'zh-hk';
+  currentSection?: string;
+}
+
+const { lang, currentSection = 'home' } = Astro.props;
+const t = useTranslations(lang);
+
+const stations = [
+  { id: 'home', label: t('nav.home'), href: `#home` },
+  { id: 'events', label: t('nav.events'), href: `#events` },
+  { id: 'about', label: t('nav.about'), href: `#about` },
+  { id: 'resources', label: t('nav.resources'), href: `#resources` },
+];
+---
+
+<!-- Single unified nav -->
+<nav class="mtr-nav fixed top-0 left-0 right-0 z-50 bg-white/90 backdrop-blur-sm border-b border-gray-200/50">
+  <div class="max-w-6xl mx-auto px-4 h-14 flex items-center justify-between">
+    <!-- Logo -->
+    <a href={`/${lang}/`} class="flex items-center gap-2 font-bold text-lg text-python-blue hover:no-underline">
+      <svg class="w-7 h-7" viewBox="0 0 256 255" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient x1="12.959%" y1="12.039%" x2="79.639%" y2="78.201%" id="python-blue">
+            <stop stop-color="#387EB8" offset="0%"/>
+            <stop stop-color="#366994" offset="100%"/>
+          </linearGradient>
+          <linearGradient x1="19.128%" y1="20.579%" x2="90.742%" y2="88.429%" id="python-yellow">
+            <stop stop-color="#FFE052" offset="0%"/>
+            <stop stop-color="#FFC331" offset="100%"/>
+          </linearGradient>
+        </defs>
+        <path d="M126.916.072c-64.832 0-60.784 28.115-60.784 28.115l.072 29.128h61.868v8.745H41.631S.145 61.355.145 126.77c0 65.417 36.21 63.097 36.21 63.097h21.61v-30.356s-1.165-36.21 35.632-36.21h61.362s34.475.557 34.475-33.319V33.97S194.67.072 126.916.072zM92.802 19.66a11.12 11.12 0 0 1 11.13 11.13 11.12 11.12 0 0 1-11.13 11.13 11.12 11.12 0 0 1-11.13-11.13 11.12 11.12 0 0 1 11.13-11.13z" fill="url(#python-blue)"/>
+        <path d="M128.757 254.126c64.832 0 60.784-28.115 60.784-28.115l-.072-29.127H127.6v-8.745h86.441s41.486 4.705 41.486-60.712c0-65.416-36.21-63.096-36.21-63.096h-21.61v30.355s1.165 36.21-35.632 36.21h-61.362s-34.475-.557-34.475 33.32v56.013s-5.235 33.897 62.518 33.897zm34.114-19.586a11.12 11.12 0 0 1-11.13-11.13 11.12 11.12 0 0 1 11.13-11.131 11.12 11.12 0 0 1 11.13 11.13 11.12 11.12 0 0 1-11.13 11.13z" fill="url(#python-yellow)"/>
+      </svg>
+      <span class="hidden sm:inline">HKPUG</span>
+    </a>
+
+    <!-- Desktop: MTR Line Navigation -->
+    <div class="mtr-line hidden md:flex items-center">
+      {stations.map((station, index) => (
+        <>
+          <a
+            href={station.href}
+            class={`mtr-station ${currentSection === station.id ? 'active' : ''}`}
+            data-section={station.id}
+          >
+            <div class="mtr-station-dot"></div>
+            <span class="mtr-station-label">{station.label}</span>
+          </a>
+          {index < stations.length - 1 && <div class="mtr-track"></div>}
+        </>
+      ))}
+    </div>
+
+    <!-- Desktop: Language Switcher -->
+    <div class="hidden md:block">
+      <LanguageSwitcher lang={lang} currentPath={`/${lang}/`} />
+    </div>
+
+    <!-- Mobile: Hamburger Button -->
+    <div class="flex md:hidden items-center gap-2">
+      <LanguageSwitcher lang={lang} currentPath={`/${lang}/`} />
+      <button
+        id="mobile-menu-btn"
+        class="p-2 text-gray-600 hover:text-python-blue"
+        aria-label="Toggle menu"
+      >
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile Menu Dropdown -->
+  <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-gray-100">
+    <div class="px-4 py-3 space-y-1">
+      {stations.map((station) => (
+        <a
+          href={station.href}
+          class={`block px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+            currentSection === station.id
+              ? 'bg-python-blue/10 text-python-blue'
+             : 'text-gray-600 hover:bg-gray-100'
+          }`}
+        >
+          {station.label}
+        </a>
+      ))}
+    </div>
+  </div>
+</nav>
+
+<style>
+  /* MTR-style station dots */
+  .mtr-station {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.375rem 0.625rem;
+    border-radius: 9999px;
+    transition: all 0.2s ease;
+    text-decoration: none;
+  }
+
+  .mtr-station:hover {
+    background: rgba(48, 105, 152, 0.08);
+  }
+
+  .mtr-station.active .mtr-station-dot {
+    background: #306998;
+    box-shadow: 0 0 0 4px rgba(48, 105, 152, 0.2);
+  }
+
+  .mtr-station.active .mtr-station-label {
+    color: #306998;
+    font-weight: 600;
+  }
+
+  .mtr-station-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #9ca3af;
+    transition: all 0.2s ease;
+  }
+
+  .mtr-station-label {
+    font-size: 0.875rem;
+    color: #6b7280;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  /* MTR track line between stations */
+  .mtr-track {
+    width: 24px;
+    height: 2px;
+    background: linear-gradient(90deg, #d1d5db 50%, #9ca3af 50%);
+    background-size: 8px 2px;
+  }
+</style>
+
+<script>
+  // Mobile menu toggle
+  const menuBtn = document.getElementById('mobile-menu-btn');
+  const mobileMenu = document.getElementById('mobile-menu');
+
+  menuBtn?.addEventListener('click', () => {
+    mobileMenu?.classList.toggle('hidden');
+  });
+
+  // Close mobile menu when clicking a link
+  mobileMenu?.querySelectorAll('a').forEach(link => {
+    link.addEventListener('click', () => {
+      mobileMenu?.classList.add('hidden');
+    });
+  });
+
+  // Update active station on scroll
+  const sections = document.querySelectorAll('section[id]');
+  const stationLinks = document.querySelectorAll('.mtr-station');
+
+  const observerOptions = {
+    root: null,
+    rootMargin: '-50% 0px -50% 0px',
+    threshold: 0
+  };
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (entry.isIntersecting) {
+        const id = entry.target.getAttribute('id');
+        stationLinks.forEach((link) => {
+          if (link instanceof HTMLElement && link.dataset.section === id) {
+            link.classList.add('active');
+          } else {
+            link.classList.remove('active');
+          }
+        });
+      }
+    });
+  }, observerOptions);
+
+  sections.forEach((section) => observer.observe(section));
+</script>

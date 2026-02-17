@@ -1,14 +1,30 @@
 {
-  "name": "",
+  "name": "hkpug-site",
   "type": "module",
   "version": "0.0.1",
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "test": "vitest run --coverage",
+    "test:e2e": "playwright test",
+    "test:all": "vitest run --coverage && playwright test",
+    "lint": "biome check .",
+    "lint:fix": "biome format --write . && biome check --write .",
+    "postinstall": "bunx playwright install"
   },
   "dependencies": {
-    "astro": "^5.8.1"
+    "@tailwindcss/vite": "^4.1.18",
+    "astro": "6.0.0-beta.7",
+    "rss-parser": "^3.13.0",
+    "tailwindcss": "^4.1.18"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^1.9.0",
+    "@playwright/test": "^1.49.0",
+    "@testing-library/dom": "^10.4.0",
+    "@vitest/coverage-v8": "3.2.4",
+    "vitest": "^3.2.4"
   }
 }

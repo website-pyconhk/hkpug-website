@@ -1,0 +1,50 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import EventCard from '../../components/EventCard.astro';
+import { getUpcomingEvents } from '../../lib/meetup';
+import { useTranslations } from '../../i18n/utils';
+
+const lang = 'en';
+const t = useTranslations(lang);
+
+const upcomingEvents = await getUpcomingEvents();
+---
+
+<BaseLayout title={t('nav.events')} lang={lang}>
+  <section class="section">
+    <div class="container">
+      <h1 class="section-title">{t('events.title')}</h1>
+
+      <h2 style="margin-top: 2rem;">{t('events.upcoming')}</h2>
+      {upcomingEvents.length > 0 ? (
+        <div class="grid grid-2" style="margin-top: 1.5rem;">
+          {upcomingEvents.map((event) => (
+            <EventCard event={event} />
+          ))}
+        </div>
+      ) : (
+        <div class="card" style="margin-top: 1.5rem;">
+          <p>{t('events.none')}</p>
+          <p style="margin-top: 1rem;">
+            <a href="https://www.meetup.com/pythonhk/events/" target="_blank" rel="noopener noreferrer">
+              {t('events.meetup.link')}
+            </a>
+          </p>
+        </div>
+      )}
+
+      <div class="card" style="margin-top: 3rem;">
+        <h2>{t('events.pycon.title')}</h2>
+        <p style="margin-top: 1rem;">
+          Don't miss PyCon Hong Kong - our annual Python conference!
+          Join us for talks, workshops, and networking with the Python community.
+        </p>
+        <p style="margin-top: 1rem;">
+          <a href="https://pycon.hk/" target="_blank" rel="noopener noreferrer">
+            Visit PyCon Hong Kong &rarr;
+          </a>
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

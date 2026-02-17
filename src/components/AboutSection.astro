@@ -1,0 +1,125 @@
+---
+// src/components/AboutSection.astro
+import { useTranslations } from '../i18n/utils';
+
+interface Props {
+  lang: 'en' | 'zh-hk';
+}
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+---
+
+<section id="about" class="min-h-screen relative flex items-center justify-center overflow-hidden">
+
+  <!-- BACKGROUND: Table background -->
+  <div class="absolute inset-0 z-0" style="background-image: url('/table.webp'); background-size: cover; background-position: center;"></div>
+
+  <!-- INTERACTIVE ITEMS -->
+  <div class="relative z-20 w-full h-full">
+
+    <!-- French Toast (Center, Clickable, Highest z-index) -->
+    <img id="french-toast"
+         src="/french-toast.webp"
+         alt="French Toast"
+         class="absolute cursor-pointer transition-transform duration-500 ease-in-out origin-bottom"
+         style="left: 50%; top: 50%; transform: translate(-50%, -50%) scale(1); width: 30vw; max-width: 400px; max-height: 400px;"
+         onclick="moveToast()">
+
+    <!-- Red Bean Ice (Top-Right) -->
+    <img src="/red-bean-ice.webp"
+         alt="Red Bean Ice"
+         class="absolute"
+         style="right: 10%; top: 15%; width: 15vw; max-width: 200px;">
+
+    <!-- Cutlery (Lower-Left) -->
+    <img src="/cultery.webp"
+         alt="Cutlery"
+         class="absolute"
+         style="left: 10%; bottom: 15%; width: 12vw; max-width: 180px;">
+
+    <!-- Newspaper - About Us Content (Underneath French Toast) -->
+    <div id="newspaper" class="hidden absolute left-0 right-0 top-0 bottom-0 flex items-center justify-center p-4 sm:p-8">
+
+      <div class="relative w-full max-w-4xl bg-white/90 backdrop-blur-sm rounded-2xl shadow-2xl border-4 border-double border-gray-400 p-6 sm:p-8">
+        <!-- Plastic overlay effect -->
+        <div class="absolute inset-0 bg-gradient-to-br from-white/30 via-transparent to-black/10 pointer-events-none"></div>
+
+        <!-- Newspaper Content -->
+        <div class="relative z-10 space-y-6">
+          <h2 class="text-3xl sm:text-4xl md:text-5xl font-serif font-bold text-brown-800 text-center border-b-4 border-double border-brown-600 pb-4">
+            {t('about.title')}
+          </h2>
+
+          <!-- History Section -->
+          <div class="space-y-3">
+            <h3 class="text-2xl font-serif font-bold text-brown-700">{t('about.history.title')}</h3>
+            <p class="text-gray-700 leading-relaxed font-serif">
+              {t('about.history.content')}
+            </p>
+          </div>
+
+          <!-- Mission Section -->
+          <div class="space-y-3">
+            <h3 class="text-2xl font-serif font-bold text-brown-700">{t('about.mission.title')}</h3>
+            <p class="text-gray-700 leading-relaxed font-serif">
+              {t('about.mission.content')}
+            </p>
+          </div>
+
+          <!-- PyCon HK Section -->
+          <div class="space-y-3 pt-4 border-t-2 border-gray-300">
+            <h3 class="text-xl font-serif font-bold text-brown-700">{t('about.pycon.title')}</h3>
+            <p class="text-gray-600 leading-relaxed font-serif">
+              PyCon Hong Kong is the annual Python conference organized by HKPUG. Visit
+              <a href="https://pycon.hk/" target="_blank" rel="noopener noreferrer"
+                 class="text-blue-600 hover:text-blue-800 underline font-semibold">
+                pycon.hk
+              </a>
+              for more information.
+            </p>
+          </div>
+
+          <!-- Footer Stamp -->
+          <div class="text-center mt-4">
+            <div class="inline-block bg-yellow-200 text-red-800 text-xs font-bold px-3 py-1 border-2 border-red-800 transform -rotate-2">
+              {lang === 'en' ? 'EST. 2011' : '始創於 2011 年'}
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</section>
+
+<script>
+  let toastMoved = false;
+  const toast = document.getElementById('french-toast');
+  const newspaper = document.getElementById('newspaper');
+
+  function moveToast() {
+    if (!toast || !newspaper) return;
+
+    toastMoved = !toastMoved;
+
+    if (toastMoved) {
+      // Slide toast to the right and rotate
+      toast.style.transform = 'translate(80%, -50%) scale(0.8) rotate(15deg)';
+      newspaper.classList.remove('hidden');
+    } else {
+      // Return toast to center
+      toast.style.transform = 'translate(-50%, -50%) scale(1) rotate(0deg)';
+      newspaper.classList.add('hidden');
+    }
+  }
+
+  // Allow clicking the newspaper to close it
+  newspaper?.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (toastMoved) {
+      moveToast();
+    }
+  });
+</script>

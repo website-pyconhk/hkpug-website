@@ -1,0 +1,187 @@
+---
+import { useTranslations } from '../i18n/utils';
+import { getUpcomingEvents } from '../lib/meetup'; // Assuming you have a getPastEvents
+
+const { lang } = Astro.props;
+const t = useTranslations(lang);
+
+// --- DATA LOGIC ---
+const allUpcoming = await getUpcomingEvents();
+const allPast = await getUpcomingEvents(); // You'll need to fetch these
+
+// Limit items to fit the board
+const upcomingEvents = allUpcoming.slice(0, 3).map(event => ({
+  ...event,
+  formattedDate: new Date(event.date).toLocaleDateString('en-HK', { month: 'numeric', day: 'numeric' }),
+  price: `$${new Date(event.date).getMonth() + 1}.${new Date(event.date).getDate()}` // Fun retro price format
+}));
+
+const pastEvents = allPast.slice(0, 3).map(event => ({
+  ...event,
+  price: "SOLD"
+}));
+
+// Colors matched to the illustration vibe (Flat, Vector)
+const theme = {
+  woodBase: '#8B5A2B',      // Warm brown
+  woodStripe: '#6F4320',    // Darker brown for grain
+  boardBg: '#2B2B2B',       // Dark Charcoal (not pure black)
+  chalkWhite: '#F0F0F0',
+  chalkRed: '#FF6B6B',      // Pastel Red
+  chalkYellow: '#FFE66D',   // Pastel Yellow
+  chalkBlue: '#4ECDC4',     // Teal/Blue
+  border: '#000000',        // The key to vector style
+};
+---
+
+<!-- Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Architects+Daughter&family=Long+Cang&display=swap" rel="stylesheet">
+
+<section class="min-h-screen flex flex-col items-center pt-24 relative overflow-hidden">
+
+  <!-- Background Image (Your existing one) -->
+  <div class="absolute inset-0 z-0 bg-no-repeat bg-cover bg-center"
+       style="background-image: url('/wall.webp');">
+  </div>
+
+  <!-- INTERACTIVE WRAPPER -->
+  <!-- 'group' enables the swing animation on hover -->
+  <div class="relative z-10 w-full max-w-[480px] cursor-pointer group select-none perspective-1000" tabindex="0">
+
+    <!-- 1. THE HANGING MECHANISM (Vector Style) -->
+    <div class="absolute -top-16 left-1/2 -translate-x-1/2 z-0 flex flex-col items-center">
+        <!-- The Nail -->
+        <div class="w-4 h-4 rounded-full bg-gray-400 border-[3px] border-black z-20 shadow-[2px_2px_0px_rgba(0,0,0,0.3)]"></div>
+        
+        <!-- The Triangle Hanger (Metal wire look) -->
+        <!-- We use borders to create a triangle shape -->
+        <div class="w-0 h-0 border-l-[30px] border-r-[30px] border-b-[50px] border-l-transparent border-r-transparent border-b-transparent relative -top-2">
+            <!-- This is the visible wire lines using pseudo elements or just SVG for cleaner control -->
+            <svg width="100" height="60" class="absolute -left-[50px] top-2 pointer-events-none">
+                <path d="M50,0 L10,50 L90,50 Z" fill="none" stroke="black" stroke-width="4" stroke-linejoin="round" />
+            </svg>
+        </div>
+    </div>
+
+    <!-- 2. THE SWINGING BOARD -->
+    <div class="swing-mechanism origin-[50%_-60px]">
+      
+      <!-- WOOD FRAME (Vector Style) -->
+      <!-- 'wood-pattern' class creates the stripes -->
+      <div class="relative p-4 rounded-lg wood-pattern border-[4px] border-black shadow-[8px_8px_0px_rgba(0,0,0,0.5)]">
+        
+        <!-- INNER BLACKBOARD -->
+        <div class="h-full w-full rounded-sm relative overflow-hidden px-5 py-6 border-[3px] border-black"
+             style={`background-color: ${theme.boardBg};`}>
+
+          <!-- HEADER: Upcoming (The "Set Lunch") -->
+          <div class="text-center mb-4">
+            <h1 class="text-5xl leading-tight transform -rotate-1" 
+                style={`font-family: 'Long Cang', cursive; color: ${theme.chalkRed}; text-shadow: 2px 2px 0px #000;`}>
+              是日快餐
+            </h1>
+            <p class="text-xs font-bold tracking-[0.3em] mt-1" 
+               style={`font-family: 'Architects Daughter', cursive; color: ${theme.chalkWhite};`}>
+              TODAY'S SPECIAL
+            </p>
+          </div>
+
+          <!-- UPCOMING LIST -->
+          <ul class="space-y-4 mb-6">
+            {upcomingEvents.map((event, i) => (
+              <li class="flex items-baseline justify-between group/item">
+                <div class="w-[70%]">
+                  <a href={event.link} target="_blank" 
+                     class="text-2xl hover:text-yellow-300 transition-colors leading-none block decoration-dashed hover:underline underline-offset-4"
+                     style={`font-family: 'Long Cang', cursive; color: ${theme.chalkWhite};`}>
+                    {event.title}
+                  </a>
+                </div>
+                <!-- Retro Price Tag -->
+                <div class="relative transform rotate-3">
+                   <span class="text-xl font-bold px-2 py-0.5 border-2 border-white/80 rounded-full" 
+                         style={`font-family: 'Architects Daughter', cursive; color: ${theme.chalkYellow}; border-color: ${theme.chalkYellow};`}>
+                    {event.price}
+                   </span>
+                </div>
+              </li>
+            ))}
+            {upcomingEvents.length === 0 && (
+                <li class="text-center text-white/40 font-script text-xl">Kitchen Closed...</li>
+            )}
+          </ul>
+
+          <!-- DIVIDER LINE (Chalk Style) -->
+          <div class="w-full h-1 bg-white/30 rounded-full mb-2"></div>
+          <div class="w-full h-0.5 bg-white/10 rounded-full mb-6 mx-4"></div>
+
+          <!-- HEADER: Past Events (The "Classics") -->
+          <div class="text-center mb-4 relative">
+             <h2 class="text-3xl transform rotate-1 inline-block border-b-2 border-dashed border-blue-300/50 pb-1" 
+                style={`font-family: 'Long Cang', cursive; color: ${theme.chalkBlue};`}>
+              往日回味
+            </h2>
+            <p class="text-[10px] font-bold tracking-widest text-blue-200/70 mt-1 uppercase"
+               style="font-family: 'Architects Daughter', cursive;">
+               Chef's Recommendations
+            </p>
+          </div>
+
+          <!-- PAST LIST -->
+          <ul class="space-y-3 opacity-80">
+            {pastEvents.map((event) => (
+              <li class="flex items-center justify-between">
+                 <span class="text-xl text-gray-400 line-through decoration-white/30 decoration-2"
+                       style={`font-family: 'Long Cang', cursive;`}>
+                    {event.title}
+                 </span>
+                 <span class="text-sm border border-red-500 text-red-400 px-1 rounded transform -rotate-6"
+                        style="font-family: 'Architects Daughter', cursive;">
+                    SOLD
+                 </span>
+              </li>
+            ))}
+          </ul>
+
+          <!-- FOOTER -->
+          <div class="mt-8 pt-4 border-t border-white/10 flex justify-between items-end opacity-60">
+             <span class="text-4xl" style="font-family: 'Long Cang', cursive; color: white;">Python HK</span>
+             <span class="text-xs border border-white px-2 py-1 rounded" style="font-family: 'Architects Daughter', cursive; color: white;">NO 10% SERVICE CHARGE</span>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style define:vars={{ woodBase: theme.woodBase, woodStripe: theme.woodStripe }}>
+  /* 
+   * CSS-ONLY VECTOR WOOD TEXTURE 
+   * Creates hard-edged stripes to mimic the cartoon style
+   */
+  .wood-pattern {
+    background-color: var(--woodBase);
+    background-image: repeating-linear-gradient(
+      45deg,
+      transparent,
+      transparent 10px,
+      var(--woodStripe) 10px,
+      var(--woodStripe) 14px
+    );
+  }
+
+  /* SWING ANIMATION */
+  @keyframes swing {
+    0% { transform: rotate(0deg); }
+    20% { transform: rotate(2deg); }
+    40% { transform: rotate(-1.5deg); }
+    60% { transform: rotate(0.5deg); }
+    80% { transform: rotate(-0.2deg); }
+    100% { transform: rotate(0deg); }
+  }
+
+  .group:hover .swing-mechanism {
+    animation: swing 2s ease-in-out;
+  }
+</style>

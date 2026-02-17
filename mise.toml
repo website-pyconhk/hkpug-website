@@ -1,0 +1,16 @@
+[tools]
+bun = "latest"
+node = "22"
+
+[tasks]
+install = "bun install"
+build = "bun run build"
+dev = "bun run dev"
+preview = "bun run preview"
+test = "bun run test:all"
+
+[tasks.lint]
+usage="""
+flag --fix help="Fix the linting error"
+"""
+run = "bun run lint{% if usage.fix %}:fix{% endif %}"

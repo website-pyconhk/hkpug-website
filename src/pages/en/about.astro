@@ -1,0 +1,41 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { useTranslations } from '../../i18n/utils';
+
+const lang = 'en';
+const t = useTranslations(lang);
+---
+
+<BaseLayout title={t('nav.about')} lang={lang}>
+  <section class="section">
+    <div class="container">
+      <h1 class="section-title">{t('about.title')}</h1>
+
+      <div class="grid grid-2" style="margin-top: 2rem;">
+        <div class="card">
+          <h2>{t('about.history.title')}</h2>
+          <p style="margin-top: 1rem;">{t('about.history.content')}</p>
+        </div>
+
+        <div class="card">
+          <h2>{t('about.mission.title')}</h2>
+          <p style="margin-top: 1rem;">{t('about.mission.content')}</p>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top: 2rem;">
+        <h2>{t('about.pycon.title')}</h2>
+        <p style="margin-top: 1rem;">
+          We organize PyCon Hong Kong, the annual Python conference in Hong Kong.
+          PyCon HK brings together Python developers, data scientists, and enthusiasts
+          for talks, workshops, and networking.
+        </p>
+        <p style="margin-top: 1rem;">
+          <a href="https://pycon.hk/" target="_blank" rel="noopener noreferrer">
+            Visit PyCon Hong Kong &rarr;
+          </a>
+        </p>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

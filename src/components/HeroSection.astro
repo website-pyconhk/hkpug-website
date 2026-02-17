@@ -1,0 +1,138 @@
+---
+// src/components/HeroSection.astro
+---
+
+<section id="hero-section" class="relative w-full h-screen overflow-hidden bg-black select-none">
+  
+  <!-- 1. BACKGROUND -->
+  <div class="absolute inset-0 z-0 bg-no-repeat bg-center bg-cover"
+       style="background-image: url('/hero.webp');">
+  </div>
+
+  <!-- 2. GAME WRAPPER -->
+  <div id="game-wrapper" class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 z-50 pointer-events-none">
+    
+    <!-- 3. TV SCREEN -->
+    <div id="tv-screen-area" class="absolute cursor-pointer group overflow-hidden bg-black pointer-events-auto">
+      
+      <!-- A. FALLBACK LAYER (Visible by default, hidden by JS) -->
+      <!-- Z-INDEX: 5 (Above BG canvas, Below Game canvas/Text) -->
+      <div id="tv-fallback" class="absolute inset-0 z-0 flex flex-col items-center justify-center bg-[#1a1a1a] w-full h-full">
+        <!-- SMPTE Color Bars via CSS -->
+        <div class="w-full h-full smpte-bars opacity-50"></div>
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-white/20 font-mono text-[2cqw] tracking-widest animate-pulse">
+          INITIALIZING...
+        </div>
+      </div>
+
+      <!-- B. ERROR LAYER (Hidden by default) -->
+      <div id="tv-error" class="hidden absolute inset-0 z-30 bg-blue-800 flex-col items-center justify-center text-white p-4 font-mono text-xs">
+         <span class="text-4xl mb-2">:(</span>
+         <p>SIGNAL_LOST</p>
+         <p class="mt-2 opacity-50">ERR_CONNECTION_REFUSED</p>
+      </div>
+
+      <!-- C. CANVAS LAYERS -->
+      <canvas id="canvas-bg" class="absolute inset-0 z-0 w-full h-full image-pixelated opacity-0 transition-opacity duration-500"></canvas>
+      <canvas id="canvas-game" class="absolute inset-0 z-10 w-full h-full image-pixelated hidden"></canvas>
+
+      <!-- D. INTRO TEXT (Z-20) -->
+      <div id="intro-text" class="absolute inset-0 z-20 flex flex-col items-center justify-center transition-opacity duration-300 pointer-events-none">
+        <h1 id="tv-title" class="font-mono font-bold text-white tracking-tighter leading-none drop-shadow-[0_4px_4px_rgba(0,0,0,1)]">
+          HKPUG
+        </h1>
+        <p id="tv-subtitle" class="mt-[2%] font-mono text-[#FFD43B] bg-black/80 rounded border border-white/20 shadow-lg whitespace-nowrap">
+          Coding at Street Level
+        </p>
+      </div>
+
+      <!-- E. SCORE UI -->
+      <div id="game-ui" class="hidden absolute top-[5%] right-[5%] z-20 bg-black/60 text-[#FFD43B] px-[1cqw] py-[0.5cqw] rounded border-2 border-white/20 pointer-events-none">
+        <p class="font-mono leading-none font-bold"><span id="score-val">0</span></p>
+      </div>
+
+      <!-- F. SCANLINES OVERLAY -->
+      <div class="absolute inset-0 z-30 pointer-events-none bg-[linear-gradient(rgba(18,16,16,0)_50%,rgba(0,0,0,0.1)_50%)] bg-[length:100%_4px]"></div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const init = async () => {
+    // 1. Check for Reduced Motion Preference
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    
+    // If user wants reduced motion, don't load the game. 
+    // Just hide the fallback bars and show the static background color.
+    if (prefersReducedMotion) {
+      document.getElementById('tv-fallback').style.display = 'none';
+      document.getElementById('canvas-bg').style.opacity = '1';
+      // Draw a simple static background here if you wish, or leave it black
+      return; 
+    }
+
+    try {
+      // 2. Load the Game
+      const { SnakeGame } = await import('../scripts/snake-game');
+      const game = new SnakeGame();
+      
+      // 3. Success: Fade out fallback, Fade in Canvas
+      // We rely on the game class to draw the initial state immediately
+      requestAnimationFrame(() => {
+         const fallback = document.getElementById('tv-fallback');
+         const bg = document.getElementById('canvas-bg');
+         if(fallback) fallback.style.display = 'none';
+         if(bg) bg.classList.remove('opacity-0');
+      });
+
+    } catch (err) {
+      console.error("Failed to load game:", err);
+      // 4. Error: Show "Blue Screen" or "No Signal"
+      const errorScreen = document.getElementById('tv-error');
+      if(errorScreen) errorScreen.classList.remove('hidden');
+      if(errorScreen) errorScreen.classList.add('flex');
+    }
+  };
+
+  if ('requestIdleCallback' in window) {
+    (window as any).requestIdleCallback(init);
+  } else {
+    setTimeout(init, 500);
+  }
+</script>
+
+<style>
+  @font-face {
+    font-family: 'MTR Sung';
+    src: url('/fonts/MTR-Sung.ttf') format('truetype');
+    font-display: swap;
+  }
+  
+  #tv-screen-area {
+    top: 45.75%;
+    left: 42.65%;
+    width: 13%;
+    height: 18%;
+  }
+  
+  .image-pixelated {
+    image-rendering: pixelated;
+  }
+
+  /* 
+   * RETRO TV TEST PATTERN (SMPTE BARS)
+   * A pure CSS gradient to avoid HTTP requests for an image
+   */
+  .smpte-bars {
+    background: linear-gradient(
+      to right,
+      #c0c0c0 0%, #c0c0c0 14.28%,
+      #c0c000 14.28%, #c0c000 28.56%,
+      #00c0c0 28.56%, #00c0c0 42.84%,
+      #00c000 42.84%, #00c000 57.12%,
+      #c000c0 57.12%, #c000c0 71.40%,
+      #c00000 71.40%, #c00000 85.68%,
+      #0000c0 85.68%, #0000c0 100%
+    );
+  }
+</style>

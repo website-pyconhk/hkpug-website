@@ -1,0 +1,230 @@
+@import "tailwindcss";
+
+/* ═══════════════════════════════════════════════════════════════
+   THE PYTHON ESTATE - Color Palette
+   Inspired by HK public housing estates (Choi Hung, Lai Tak Tsuen)
+   ═══════════════════════════════════════════════════════════════ */
+@theme {
+  /* Python Brand Colors */
+  --color-python-blue: #306998;
+  --color-python-blue-light: #4b8bbe;
+  --color-python-yellow: #ffd43b;
+
+  /* Estate Palette - Pastel HK Housing Colors */
+  --color-estate-pink: #e8b4b8;        /* Faded salmon pink */
+  --color-estate-coral: #f0a080;       /* Coral/orange */
+  --color-estate-peach: #f5d0a0;       /* Pale yellow/peach */
+  --color-estate-mint: #a8d8b8;        /* Mint green */
+  --color-estate-lavender: #c8b8d8;    /* Lavender */
+  --color-estate-blue: #a8c8d8;        /* Light blue */
+
+  /* MTR Colors */
+  --color-mtr-line: #306998;           /* Python blue as MTR line */
+  --color-mtr-station: #ffffff;
+  --color-mtr-station-active: #306998;
+
+  /* Neutral Colors */
+  --color-bg: #faf9f7;                 /* Warm white */
+  --color-bg-alt: #f0efed;             /* Warm gray */
+  --color-text: #2d2d2d;
+  --color-text-muted: #666666;
+  --color-border: #e0e0e0;
+
+  /* Legacy aliases for compatibility */
+  --color-primary: #306998;
+  --color-primary-light: #4b8bbe;
+  --color-secondary: #ffd43b;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  color: var(--color-text);
+  background-color: var(--color-bg);
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+a {
+  color: var(--color-primary);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+}
+
+img {
+  max-width: 100%;
+  height: auto;
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   MTR Navigation Styles
+   ═══════════════════════════════════════════════════════════════ */
+.mtr-nav {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  padding: 0.5rem 1rem;
+}
+
+.mtr-line {
+  display: flex;
+  align-items: center;
+  gap: 0;
+}
+
+.mtr-station {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+}
+
+.mtr-station-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--color-mtr-station);
+  border: 2px solid var(--color-mtr-line);
+  transition: all 0.3s ease;
+  position: relative;
+  z-index: 1;
+}
+
+.mtr-station.active .mtr-station-dot {
+  background: var(--color-mtr-station-active);
+  transform: scale(1.2);
+}
+
+.mtr-station:hover .mtr-station-dot {
+  animation: mtr-pulse 0.6s ease-in-out infinite;
+}
+
+.mtr-station-label {
+  font-size: 0.75rem;
+  color: var(--color-text-muted);
+  margin-top: 0.25rem;
+  white-space: nowrap;
+  transition: color 0.3s ease;
+}
+
+.mtr-station.active .mtr-station-label,
+.mtr-station:hover .mtr-station-label {
+  color: var(--color-python-blue);
+  font-weight: 500;
+}
+
+.mtr-track {
+  width: 24px;
+  height: 2px;
+  background: var(--color-mtr-line);
+}
+
+@keyframes mtr-pulse {
+  0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(48, 105, 152, 0.4); }
+  50% { transform: scale(1.1); box-shadow: 0 0 0 4px rgba(48, 105, 152, 0); }
+}
+
+/* ═══════════════════════════════════════════════════════════════
+   Hero Section Styles
+   ═══════════════════════════════════════════════════════════════ */
+.hero-section {
+  min-height: 100vh;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.hero-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.3) 0%,
+    rgba(0, 0, 0, 0.1) 30%,
+    rgba(0, 0, 0, 0.1) 70%,
+    rgba(0, 0, 0, 0.4) 100%
+  );
+}
+
+.hero-content {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 6rem 2rem 2rem;
+  max-width: 600px;
+}
+
+.hero-title {
+  font-size: 3.5rem;
+  font-weight: 700;
+  color: white;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.3);
+  margin-bottom: 0.5rem;
+  line-height: 1.1;
+}
+
+.hero-subtitle {
+  font-size: 1.5rem;
+  color: rgba(255, 255, 255, 0.95);
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+  margin-bottom: 1.5rem;
+  font-weight: 300;
+}
+
+.hero-subtitle-zh {
+  font-size: 1.25rem;
+  color: rgba(255, 255, 255, 0.85);
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.3);
+  margin-bottom: 2rem;
+}
+
+.hero-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.875rem 1.75rem;
+  background: var(--color-python-yellow);
+  color: var(--color-python-blue);
+  font-weight: 600;
+  border-radius: 9999px;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 14px rgba(255, 212, 59, 0.4);
+}
+
+.hero-cta:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(255, 212, 59, 0.5);
+  text-decoration: none;
+}
+
+.scroll-indicator {
+  position: absolute;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 0.875rem;
+  animation: bounce 2s infinite;
+}
+
+@keyframes bounce {
+  0%, 100% { transform: translateX(-50%) translateY(0); }
+  50% { transform: translateX(-50%) translateY(8px); }
+}

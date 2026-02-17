@@ -1,0 +1,33 @@
+---
+/**
+ * HKPUG Homepage - "The Python Estate"
+ * Single-page scroll experience through the estate
+ */
+import EstateLayout from '../../layouts/EstateLayout.astro';
+import MTRNav from '../../components/MTRNav.astro';
+import HeroSection from '../../components/HeroSection.astro';
+import EventsSection from '../../components/EventsSection.astro';
+import AboutSection from '../../components/AboutSection.astro';
+import ResourcesSection from '../../components/ResourcesSection.astro';
+import { useTranslations } from '../../i18n/utils';
+
+const lang = 'en';
+const t = useTranslations(lang);
+---
+
+<EstateLayout title={t('nav.home')} lang={lang}>
+  <!-- MTR Navigation (fixed) -->
+  <!-- <MTRNav lang={lang} currentSection="home" /> -->
+
+  <!-- Hero Section: The Vertical Village -->
+  <HeroSection lang={lang} />
+
+  <!-- Events Section: The Cha Chaan Teng -->
+  <EventsSection lang={lang} />
+
+  <!-- About Section: Table with French Toast -->
+  <AboutSection lang={lang} />
+
+  <!-- Resources Section: Display Cabinet with Price Tags -->
+  <ResourcesSection lang={lang} />
+</EstateLayout>

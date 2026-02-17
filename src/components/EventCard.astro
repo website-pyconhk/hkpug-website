@@ -1,0 +1,30 @@
+---
+import type { MeetupEvent } from '../lib/meetup';
+
+interface Props {
+  event: MeetupEvent;
+}
+
+const { event } = Astro.props;
+
+const formatDate = (date: Date): string => {
+  return date.toLocaleDateString('en-US', {
+    weekday: 'long',
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    timeZoneName: 'short',
+  });
+};
+---
+
+<article class="event-card">
+  <h3>{event.title}</h3>
+  <p class="date">{formatDate(event.date)}</p>
+  {event.description && <p class="description">{event.description}</p>}
+  <a href={event.link} target="_blank" rel="noopener noreferrer" class="link">
+    View on Meetup &rarr;
+  </a>
+</article>
